@@ -40,10 +40,10 @@ Ext.define('AS.ARC.apps.wakeonlan.core', {
                     fn.loadSaved();
                     fn.resizeGrid();
                 },
-                resize: function (win) {
-                    Ps.update(win.body.dom);
-                    fn.resizeGrid();
-                }
+                // The positions are only up to date once the window layout is done
+                resize:   function () { fn.deferResizeGrid(); },
+                maximize: function () { fn.deferResizeGrid(); },
+                restore:  function () { fn.deferResizeGrid(); }
             }
         });
     },
@@ -295,17 +295,28 @@ Ext.define('AS.ARC.apps.wakeonlan.core', {
     },
 
     /* ── Resize grid to fill remaining space ─────────────────── */
+    deferResizeGrid: function () {
+        var fn = this;
+        Ext.defer(function () {
+            if (!fn.win || fn.win.isDestroyed) { return; }
+            fn.resizeGrid();
+            Ps.update(fn.win.body.dom);
+        }, 50);
+    },
+
+    // The saved list fills the window down to its bottom, minus the fieldset padding
     resizeGrid: function () {
         var fn   = this,
             grid = fn.win.down('#savedGrid');
         if (!grid || !grid.el) { return; }
 
-        var gridTop = grid.el.getY(),
-            winBot  = fn.win.body.getY() + fn.win.body.getHeight(),
-            newH    = winBot - gridTop - 20;
+        var fieldset = grid.up('fieldset'),
+            padding  = fieldset ? (fieldset.el.getBottom() - grid.el.getBottom()) : 0,
+            winBot   = fn.win.body.getY() + fn.win.body.getHeight(),
+            newH     = winBot - grid.el.getY() - Math.max(padding, 0) - 10;
 
         if (newH < 100) { newH = 100; }
-        grid.setHeight(newH);
+        if (newH !== grid.getHeight()) { grid.setHeight(newH); }
     },
 
     /* ── Load list ───────────────────────────────────────────── */

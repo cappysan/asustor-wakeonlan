@@ -172,8 +172,8 @@ variables:
     - |
       # !reference [".python:defaults:before_script:venv", before_script]
       color_title "Creating virtual environment"
-      color_command uv venv --clear --no-progress --relocatable --no-managed-python .venv
-      uv venv --clear --no-progress --relocatable --no-managed-python .venv
+      color_command uv venv --clear --no-progress --relocatable --no-managed-python --no-python-downloads .venv
+      uv venv --clear --no-progress --relocatable --no-managed-python --no-python-downloads .venv
       source .venv/bin/activate
 
 
@@ -381,8 +381,8 @@ variables:
   extends: .python:defaults
   stage: build
   variables:
-    MAKEFILE_TARGET: pydist
-    PYTHON_PIP_JOB_PACKAGES: "twine build pip-chill wheel"
+    MAKEFILE_TARGET: pybuild
+    PYTHON_PIP_JOB_PACKAGES: "pip-chill"
   cache: null
   before_script:
     - !reference [".python:defaults", before_script]
@@ -569,18 +569,26 @@ variables:
   extends: .python:defaults
   stage: deploy
   variables:
-    PYTHON_PIP_JOB_PACKAGES: "twine build pip-chill wheel id"
-    MAKEFILE_TARGET: pydist-upload
-    TWINE_REPOSITORY: "pypi"
+    PYTHON_PIP_JOB_PACKAGES: "pip-chill id twine"
+    MAKEFILE_TARGET: "pyupload"
   cache: null
+  artifacts: null
   id_tokens:
     PYPI_ID_TOKEN:
-      aud: $TWINE_REPOSITORY
-  artifacts: null
+      aud: pypi
   rules:
     - !reference [".core:rules:not_if", is_merge_request]
     - !reference [".core:rules:not_if", is_not_protected]
     - !reference [".core:rules:not_if", is_not_tag]
+    - when: on_success
+
+.python:package:publish:test:
+  extends: .python:package:publish
+  variables:
+    TWINE_REPOSITORY: "testpypi"
+  id_tokens:
+    TESTPYPI_ID_TOKEN:
+      aud: testpypi
 # ]]
 #
 # vim: foldmarker=[[,]] foldmethod=marker

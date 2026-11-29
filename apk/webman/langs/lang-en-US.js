@@ -26,3 +26,4 @@ _AS_STRINGS.WAKEONLAN.PACKET_SENT        = 'Wake on LAN packet sent';
 _AS_STRINGS.WAKEONLAN.INVALID_MAC        = 'Invalid MAC address (e.g. AA:BB:CC:DD:EE:FF)';
 _AS_STRINGS.WAKEONLAN.INVALID_IP         = 'Invalid IP address';
 _AS_STRINGS.WAKEONLAN.INVALID_PORT       = 'Port must be between 1 and 65535';
+_AS_STRINGS.WAKEONLAN.UPDATE_AVAILABLE   = 'Update available: {0}';

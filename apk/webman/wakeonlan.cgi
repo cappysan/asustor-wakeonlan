@@ -1,5 +1,5 @@
 #!/usr/local/bin/python3
-import os, sys, json, time, socket, re
+import os, sys, json, time, socket, re, configparser, csv
 from urllib.parse import parse_qs, unquote_plus
 
 REQUEST_METHOD = os.environ.get('REQUEST_METHOD', '')
@@ -31,19 +31,63 @@ def param(name, default=''):
 def respond(data):
     print('Content-Type: application/json\r\n\r\n' + json.dumps(data), end='', flush=True)
 
-CFG_DIR    = '/share/Configuration/wakeonlan'
-SAVED_FILE = os.path.join(CFG_DIR, 'saved.json')
+# Saved entries: /usr/etc/cappysan.conf, shared with the other Cappysan packages.
+# One line per entry, the name is quoted as it may contain commas:
+#
+#     [WAKEONLAN]
+#     1767052800000 = AA:BB:CC:DD:EE:FF,255.255.255.255,9,"Desktop, office"
+CONF_FILE = '/usr/etc/cappysan.conf'
+SECTION   = 'WAKEONLAN'
+
+
+def load_conf():
+    cp = configparser.RawConfigParser()
+    cp.optionxform = str
+    try:
+        cp.read(CONF_FILE)
+    except Exception:
+        pass
+    return cp
+
 
 def load_entries():
-    try:
-        with open(SAVED_FILE) as f:
-            return json.load(f)
-    except Exception:
+    cp = load_conf()
+    if not cp.has_section(SECTION):
         return []
+    entries = []
+    for key in sorted((k for k in cp.options(SECTION) if k.isdigit()), key=int):
+        try:
+            fields = next(csv.reader([cp.get(SECTION, key)], skipinitialspace=True))
+        except Exception:
+            continue
+        if len(fields) != 4:
+            continue
+        entries.append({
+            'id':        int(key),
+            'name':      fields[3],
+            'mac':       fields[0],
+            'broadcast': fields[1],
+            'port':      fields[2],
+        })
+    return entries
+
 
 def save_entries(entries):
-    with open(SAVED_FILE, 'w') as f:
-        json.dump(entries, f)
+    """Replace the section, the other sections of the file are kept."""
+    cp = load_conf()
+    if cp.has_section(SECTION):
+        cp.remove_section(SECTION)
+    cp.add_section(SECTION)
+    for e in entries:
+        name = ' '.join(str(e['name']).split())
+        quoted = '"' + name.replace('"', '""') + '"'
+        cp.set(SECTION, str(e['id']), ','.join([e['mac'], e['broadcast'], str(e['port']), quoted]))
+    os.makedirs(os.path.dirname(CONF_FILE), exist_ok=True)
+    tmp = CONF_FILE + '.wakeonlan.tmp'
+    with open(tmp, 'w') as f:
+        cp.write(f)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, CONF_FILE)
 
 act       = param('act')
 mac       = param('mac')
@@ -54,6 +98,7 @@ try:
     port = int(port_str)
 except ValueError:
     port = 9
+
 
 if act == 'send':
     clean_mac = mac.upper().replace('-', ':')

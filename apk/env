@@ -11,6 +11,6 @@ WHAT=Wakeonlan
 # ====
 export APKG_USER=admin
 export APKG_GROUP=root
-export HOME=/share/Configuration/wakeonlan
+export HOME=/root
 
 # vim: ft=sh

@@ -8,7 +8,7 @@
 dynamic = ["dependencies"]
 
 name = "cappysan-wakeonlan"
-version = "2026.6.20"
+version = "2026.11.29-r1"
 authors = [
   {name = "Julien Lecomte", email = "julien@cappysan.dev"}
 ]
@@ -24,7 +24,7 @@ Homepage = "https://gitlab.com/cappysan/asustor/wakeonlan"
 # Other tools
 # ------------------------------------------------------------------------------
 [tool.bumpversion]
-current_version = "2026.6.20"
+current_version = "2026.11.29-r1"
 
 parse = """(?x)
   (?P<major>0|[1-9]\\d*)\\.
@@ -88,3 +88,13 @@ style = [
   "https://gitlab.com/cappysan/nitpick/-/raw/main/resources/pre-commit.toml",
 ]
 ignore_styles = []
+
+
+[tool.release]
+# Used by support/release.sh
+keyid = "0x567E6DE2D742145E"
+remote = "asustor.cappysan.dev"
+remotedir = "asustor-downloads"
+folder = "wakeonlan"
+downloads_url = "https://asustor.cappysan.dev/downloads"
+wordpress_url = "https://asustor.cappysan.dev"
