@@ -12,7 +12,7 @@
     "package": "cappysan-wakeonlan",
     "version": "2026.11.29-r2",
     "developer": "Cappysan",
-    "website": "https://gitlab.com/cappysan/asustor/wakeonlan"
+    "website": "https://asustor.cappysan.dev"
   },
   "adm-desktop": {
     "app": {
