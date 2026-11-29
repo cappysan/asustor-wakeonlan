@@ -30,8 +30,9 @@ parse = """(?x)
   (?P<major>0|[1-9]\\d*)\\.
   (?P<minor>0|[1-9]\\d*)\\.
   (?P<patch>0|[1-9]\\d*)
+  -r(?P<rev>0|[1-9]\\d*)
 """
-serialize = [ "{major}.{minor}.{patch}" ]
+serialize = [ "{major}.{minor}.{patch}-r{rev}" ]
 
 search = "{current_version}"
 replace = "{new_version}"
@@ -55,6 +56,9 @@ pre_commit_hooks = [
   "make pc",
 ]
 post_commit_hooks = []
+
+[tool.bumpversion.parts.rev]
+first_value = "1"
 
 
 [[tool.bumpversion.files]]
