@@ -4,7 +4,7 @@ Changes relevant to the users of Cappysan's Asustor wakeonlan APK are documented
 
 This project adheres to [CalVer Versioning](https://calver.org/).
 
-## 2026.11.29-r1 - 2026-11-29
+## 2026.11.29-r2 - 2026-11-29
 
 ### Added
 
