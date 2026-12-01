@@ -41,6 +41,11 @@ SECTION   = 'WAKEONLAN'
 
 
 def load_conf():
+    # The file holds passwords: always readable by root only
+    try:
+        os.chmod(CONF_FILE, 0o600)
+    except Exception:
+        pass
     cp = configparser.RawConfigParser()
     cp.optionxform = str
     try:
